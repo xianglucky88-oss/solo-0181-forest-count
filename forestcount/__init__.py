@@ -20,3 +20,8 @@ from .rules import Rule
 from .sample import sample_tree
 from .serialization import pack, unpack
 from .viterbi import best_tree
+
+from .automaton import Transition, TreeAutomaton, occurrence_automaton
+from .conditioned import conditional, filtered_ranked, filtered_sample, projected_constituents
+from .intersection import intersect
+from .supervised import StructuralObservation, structural_expectation, train_structural

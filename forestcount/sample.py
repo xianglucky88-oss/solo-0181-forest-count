@@ -3,12 +3,16 @@ from math import exp
 from random import Random
 from .tree import make_tree
 
+
 def sample_tree(result, seed):
-    rng = Random(seed)
-    def draw(node):
-        i, j, label = node
-        edges = result.forest.chart[i, j][label]
-        weights = [exp(e.weight + sum(result.interior[c] for c in e.children) - result.interior[node]) for e in edges]
-        edge = rng.choices(edges, weights, k=1)[0]
-        return make_tree(result.forest, node, edge, tuple(draw(c) for c in edge.children))
-    return draw(result.root)
+    return _draw_subtree(result, result.root, Random(seed))
+
+
+def _draw_subtree(result, node, rng):
+    i, j, label = node
+    edges = result.forest.chart[i, j][label]
+    weights = [exp(edge.weight + sum(result.interior[child] for child in edge.children)
+                   - result.interior[node]) for edge in edges]
+    edge = rng.choices(edges, weights, k=1)[0]
+    children = tuple(_draw_subtree(result, child, rng) for child in edge.children)
+    return make_tree(result.forest, node, edge, children)

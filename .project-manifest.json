@@ -3,6 +3,16 @@
   "project_shape": "library",
   "modules": [
     {
+      "id": "automaton",
+      "path": "forestcount/automaton.py",
+      "responsibility": "Deterministic bottom-up annotations keyed by production identity.",
+      "entries": [
+        "Transition",
+        "TreeAutomaton",
+        "occurrence_automaton"
+      ]
+    },
+    {
       "id": "brackets",
       "path": "forestcount/brackets.py",
       "responsibility": "Tree span scoring keeps label identity and counts empty comparisons.",
@@ -33,6 +43,18 @@
       "responsibility": "Compare grammar versions on exactly the same weighted observations.",
       "entries": [
         "compare"
+      ]
+    },
+    {
+      "id": "conditioned",
+      "path": "forestcount/conditioned.py",
+      "responsibility": "Compute acceptance mass, conditional marginals and labelled derivations.",
+      "entries": [
+        "FilteredPosterior",
+        "conditional",
+        "projected_constituents",
+        "filtered_ranked",
+        "filtered_sample"
       ]
     },
     {
@@ -111,6 +133,15 @@
       ]
     },
     {
+      "id": "intersection",
+      "path": "forestcount/intersection.py",
+      "responsibility": "Intersect a packed syntax forest with bottom-up derivation states.",
+      "entries": [
+        "Intersection",
+        "intersect"
+      ]
+    },
+    {
       "id": "kbest",
       "path": "forestcount/kbest.py",
       "responsibility": "Merge exact per-edge rank streams into ranked derivations.",
@@ -156,7 +187,8 @@
       "path": "forestcount/outside.py",
       "responsibility": "Accumulate all parent contexts of a reachable chart node.",
       "entries": [
-        "outside"
+        "outside",
+        "contexts"
       ]
     },
     {
@@ -242,6 +274,18 @@
       "responsibility": "Publish the likelihood and expected counts of one E-step.",
       "entries": [
         "Statistics"
+      ]
+    },
+    {
+      "id": "supervised",
+      "path": "forestcount/supervised.py",
+      "responsibility": "Train from sentence-level structural events alongside plain token observations.",
+      "entries": [
+        "StructuralObservation",
+        "SupervisedIteration",
+        "SupervisedTraining",
+        "structural_expectation",
+        "train_structural"
       ]
     },
     {
@@ -465,6 +509,82 @@
       "success": "树跨度匹配体现结构偏差",
       "failure": "不同结构的树得分下降",
       "verification": "python3 -m examples.workflows bracket-evaluation"
+    },
+    {
+      "id": "rule-count-distribution",
+      "name": "精确区分规则出现次数与溢出状态",
+      "entry": "examples.workflows.rule_count_distribution",
+      "module_ids": [
+        "automaton",
+        "intersection",
+        "conditioned",
+        "inside"
+      ],
+      "steps": [
+        "运行 rule-count-distribution 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "精确区分规则出现次数与溢出状态，发布各状态质量",
+      "failure": "重复计数树或丢失溢出质量",
+      "verification": "python3 -m examples.workflows rule-count-distribution"
+    },
+    {
+      "id": "filtered-decoding",
+      "name": "只在支持的根状态上排序和采样",
+      "entry": "examples.workflows.filtered_decoding",
+      "module_ids": [
+        "conditioned",
+        "automaton",
+        "intersection",
+        "kbest",
+        "tree"
+      ],
+      "steps": [
+        "运行 filtered-decoding 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "只在支持的根状态上排序和采样，恢复原语法标签",
+      "failure": "无效推导混入解码结果",
+      "verification": "python3 -m examples.workflows filtered-decoding"
+    },
+    {
+      "id": "filtered-projection",
+      "name": "投影条件成分后验和原规则计数",
+      "entry": "examples.workflows.filtered_projection",
+      "module_ids": [
+        "conditioned",
+        "automaton",
+        "intersection",
+        "outside",
+        "counts",
+        "marginals"
+      ],
+      "steps": [
+        "运行 filtered-projection 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "投影条件成分后验和原规则计数，合并自动机状态",
+      "failure": "将自动机副本当成不同成分",
+      "verification": "python3 -m examples.workflows filtered-projection"
+    },
+    {
+      "id": "structural-training",
+      "name": "混合结构标注与普通样本训练",
+      "entry": "examples.workflows.structural_training",
+      "module_ids": [
+        "supervised",
+        "intersection",
+        "conditioned",
+        "m_step",
+        "corpus"
+      ],
+      "steps": [
+        "运行 structural-training 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "混合结构标注与普通样本训练，并保留平滑目标的观测轨迹",
+      "failure": "将条件归一代替标注事件的完整似然",
+      "verification": "python3 -m examples.workflows structural-training"
     }
   ],
   "complexity": {
@@ -477,7 +597,11 @@
       "按边堆合并排名",
       "后验剪枝",
       "条件树采样",
-      "语法概率重估"
+      "语法概率重估",
+      "确定性树自动机",
+      "森林乘积图",
+      "多根条件后验",
+      "结构标注 EM"
     ]
   }
 }

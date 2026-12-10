@@ -1,6 +1,6 @@
 # 概率句法森林与语法重估
 
-给定预切分句子和二元概率语法，构造受约束的共享句法森林，计算语句质量、最佳树、节点后验和无标注训练后的规则。
+给定词元和概率语法，构造共享森林并推断或重估；支持树自动机的结构条件、受限解码和混合标注语料训练。
 
 ## 运行
 
@@ -11,7 +11,7 @@ python3 -m compileall -q forestcount examples
 python3 -m examples.workflows all
 ```
 
-`Grammar` 接收有身份的单终结符或二元规则，`parse(grammar, tokens, constraints)` 返回共享森林。随后可以调用 `posterior`、`best_tree`、`ranked_trees`、`prune` 或 `train` 完成推断和重估。
+`Grammar` 接收有身份的单终结符或二元规则，`parse(grammar, tokens, constraints)` 返回共享森林。随后可以调用 `posterior`、`best_tree`、`ranked_trees`、`prune` 或 `train` 完成推断和重估。 `intersect` 将树自动机与原森林求积，`conditional`、`filtered_ranked` 和 `filtered_sample` 在允许的根状态上推断，`train_structural` 接收混合结构标注的语料。
 
 运行单个场景时将 `all` 替换为下面的名称。
 
@@ -28,5 +28,9 @@ python3 -m examples.workflows all
 | `exchanged` | 语法交换保留规则身份和语句评分 |
 | `search-limit` | 查找受限时及时抛出预算错误 |
 | `bracket-evaluation` | 树跨度匹配体现结构偏差 |
+| `rule-count-distribution` | 精确区分规则出现次数与溢出状态，发布各状态质量 |
+| `filtered-decoding` | 只在支持的根状态上排序和采样，恢复原语法标签 |
+| `filtered-projection` | 投影条件成分后验和原规则计数，合并自动机状态 |
+| `structural-training` | 混合结构标注与普通样本训练，并保留平滑目标的观测轨迹 |
 
 见 [计算规格](PROJECT_SPEC.md) 中的输入约定、数值与资源边界。

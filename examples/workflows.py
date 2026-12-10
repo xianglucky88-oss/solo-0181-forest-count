@@ -115,9 +115,63 @@ def bracket_evaluation():
     return same, different
 
 
+
+def _count_observation():
+    from forestcount import Grammar, Rule, occurrence_automaton, parse
+
+    grammar = Grammar('S', (Rule('A', 'S', ('S', 'S'), .25), Rule('B', 'S', ('S', 'S'), .25),
+                            Rule('x', 'S', ('x',), .5)))
+    forest = parse(grammar, ('x',) * 3)
+    return grammar, forest, occurrence_automaton(grammar, ('A',), 2, (1,))
+
+
+def rule_count_distribution():
+    from forestcount import conditional, intersect
+
+    _, forest, rule_counter = _count_observation()
+    evidence = conditional(intersect(forest, rule_counter))
+    assert all(abs(a - b) < 1e-12 for a, b in zip(evidence.state_probabilities, (.25, .5, .25, 0)))
+    return evidence.state_probabilities, evidence.acceptance_probability
+
+
+def filtered_decoding():
+    from forestcount import conditional, filtered_ranked, filtered_sample, intersect
+
+    _, forest, counter = _count_observation()
+    evidence = conditional(intersect(forest, counter))
+    ranked = filtered_ranked(evidence, 8)
+    sampled = filtered_sample(evidence, 42)
+    assert len(ranked) == 4 and all(counter.classify(tree) == 1 for _, tree in ranked)
+    assert sampled in tuple(tree for _, tree in ranked)
+    return len(ranked), sampled
+
+
+def filtered_projection():
+    from forestcount import conditional, intersect, projected_constituents, rule_counts
+
+    _, forest, counter = _count_observation()
+    evidence = conditional(intersect(forest, counter))
+    counts = rule_counts(evidence)
+    constituents = projected_constituents(evidence)
+    assert abs(counts['A'] - 1) < 1e-12 and abs(constituents[0, 2, 'S'] - .5) < 1e-12
+    return counts, constituents[0, 2, 'S']
+
+
+def structural_training():
+    from forestcount import Sentence, StructuralObservation, occurrence_automaton, train_structural
+
+    grammar, _, _ = _count_observation()
+    accept_a = occurrence_automaton(grammar, ('A',), 1, (1,))
+    items = (StructuralObservation(Sentence('annotated', ('x', 'x'), 3), accept_a),
+             StructuralObservation(Sentence('plain', ('x', 'x'))))
+    report = train_structural(grammar, items, iterations=5, pseudocount=.1)
+    assert report.grammar.by_key['A'].probability > report.grammar.by_key['B'].probability
+    return tuple(step.objective for step in report.steps)
+
 WORKFLOWS = (mass, hard_bracket, label_refusal, rankings, sampled, pruning, reestimate, unreachable,
              exchanged, search_limit, bracket_evaluation)
 
+WORKFLOWS += (rule_count_distribution, filtered_decoding, filtered_projection, structural_training,)
 
 def main():
     from argparse import ArgumentParser

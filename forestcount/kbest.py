@@ -6,9 +6,15 @@ from .root import root_node
 from .tree import make_tree
 
 def ranked_trees(forest, k, start=None):
+    _check_rank_budget(forest, k)
+    root = root_node(forest, start)
+    return _rank_nodes(forest, k)[root]
+
+def _check_rank_budget(forest, k):
     if type(k) is not int or not 1 <= k <= 32 or k * forest.edges > 400_000:
         raise ValueError('ranked tree budget exceeded')
-    root = root_node(forest, start)
+
+def _rank_nodes(forest, k):
     ranks = {}
     for (i, j), cell in forest.chart.items():
         for symbol, alternatives in cell.items():
@@ -17,7 +23,7 @@ def ranked_trees(forest, k, start=None):
             ranks[node] = tuple((-neg, make_tree(forest, node, edge, children))
                                 for neg, _, edge, children in islice(
                                     merge(*streams, key=lambda row: (row[0], row[1], row[2].children)), k))
-    return ranks[root]
+    return ranks
 
 def _edge_ranks(edge, ranks, k):
     if not edge.children:

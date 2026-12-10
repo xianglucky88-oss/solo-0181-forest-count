@@ -3,7 +3,10 @@ from .cells import spans
 from .logmass import ZERO, add
 
 def outside(forest, root, interior):
-    context = {root: 0.0}
+    return contexts(forest, (root,), interior)
+
+def contexts(forest, roots, interior):
+    context = dict.fromkeys(roots, 0.0)
     for i, j in spans(len(forest.tokens), reverse=True):
         for label, edges in forest.chart.get((i, j), {}).items():
             parent = (i, j, label)
