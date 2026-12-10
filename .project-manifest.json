@@ -1,0 +1,483 @@
+{
+  "name": "solo-0181-forest-count",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "brackets",
+      "path": "forestcount/brackets.py",
+      "responsibility": "Tree span scoring keeps label identity and counts empty comparisons.",
+      "entries": [
+        "brackets",
+        "bracket_score"
+      ]
+    },
+    {
+      "id": "cells",
+      "path": "forestcount/cells.py",
+      "responsibility": "Topological span order shared by both chart passes.",
+      "entries": [
+        "spans"
+      ]
+    },
+    {
+      "id": "chart",
+      "path": "forestcount/chart.py",
+      "responsibility": "CYK construction with mask-aware split and topological publication.",
+      "entries": [
+        "parse"
+      ]
+    },
+    {
+      "id": "compare",
+      "path": "forestcount/compare.py",
+      "responsibility": "Compare grammar versions on exactly the same weighted observations.",
+      "entries": [
+        "compare"
+      ]
+    },
+    {
+      "id": "corpus",
+      "path": "forestcount/corpus.py",
+      "responsibility": "Weighted independent observations with per-sentence hard supervision.",
+      "entries": [
+        "Sentence",
+        "validate_corpus"
+      ]
+    },
+    {
+      "id": "counts",
+      "path": "forestcount/counts.py",
+      "responsibility": "Project expected edge counts to persistent rule identities.",
+      "entries": [
+        "rule_counts"
+      ]
+    },
+    {
+      "id": "coverage",
+      "path": "forestcount/coverage.py",
+      "responsibility": "Distinguish unproductive symbols, nonreachable symbols and missing words.",
+      "entries": [
+        "grammar_coverage"
+      ]
+    },
+    {
+      "id": "em",
+      "path": "forestcount/em.py",
+      "responsibility": "Trace complete EM steps without accepting impossible observations.",
+      "entries": [
+        "Training",
+        "train"
+      ]
+    },
+    {
+      "id": "entropy",
+      "path": "forestcount/entropy.py",
+      "responsibility": "Measure ambiguity of entire trees rather than local chart cells.",
+      "entries": [
+        "tree_entropy"
+      ]
+    },
+    {
+      "id": "expectation",
+      "path": "forestcount/expectation.py",
+      "responsibility": "Compute expected rule counts respecting the observation masks.",
+      "entries": [
+        "expectation"
+      ]
+    },
+    {
+      "id": "grammar",
+      "path": "forestcount/grammar.py",
+      "responsibility": "A normalized binary/lexical grammar with immutably attached indexes.",
+      "entries": [
+        "Grammar"
+      ]
+    },
+    {
+      "id": "indexed",
+      "path": "forestcount/indexed.py",
+      "responsibility": "Index positive-mass rules by terminal or viable child pair.",
+      "entries": [
+        "RuleIndex",
+        "index_rules"
+      ]
+    },
+    {
+      "id": "inside",
+      "path": "forestcount/inside.py",
+      "responsibility": "Sum derivations once per packed node.",
+      "entries": [
+        "inside"
+      ]
+    },
+    {
+      "id": "kbest",
+      "path": "forestcount/kbest.py",
+      "responsibility": "Merge exact per-edge rank streams into ranked derivations.",
+      "entries": [
+        "ranked_trees"
+      ]
+    },
+    {
+      "id": "logmass",
+      "path": "forestcount/logmass.py",
+      "responsibility": "Positive mass arithmetic in log coordinates.",
+      "entries": [
+        "add"
+      ]
+    },
+    {
+      "id": "m_step",
+      "path": "forestcount/m_step.py",
+      "responsibility": "Publish a new grammar with independent parent normalization.",
+      "entries": [
+        "reestimate"
+      ]
+    },
+    {
+      "id": "marginals",
+      "path": "forestcount/marginals.py",
+      "responsibility": "Constituent and alternative posteriors in original token coordinates.",
+      "entries": [
+        "constituents",
+        "alternatives"
+      ]
+    },
+    {
+      "id": "masks",
+      "path": "forestcount/masks.py",
+      "responsibility": "User constraints on exact span labels and mandatory brackets.",
+      "entries": [
+        "Constraints"
+      ]
+    },
+    {
+      "id": "outside",
+      "path": "forestcount/outside.py",
+      "responsibility": "Accumulate all parent contexts of a reachable chart node.",
+      "entries": [
+        "outside"
+      ]
+    },
+    {
+      "id": "packed",
+      "path": "forestcount/packed.py",
+      "responsibility": "Packed alternatives retaining rule identity and child nodes.",
+      "entries": [
+        "Edge",
+        "Forest"
+      ]
+    },
+    {
+      "id": "pairs",
+      "path": "forestcount/pairs.py",
+      "responsibility": "Enumerate a sorted Cartesian score surface with a bounded frontier.",
+      "entries": [
+        "pair_prefix"
+      ]
+    },
+    {
+      "id": "parse_budget",
+      "path": "forestcount/parse_budget.py",
+      "responsibility": "Bound both successful alternatives and failed child-pair probes.",
+      "entries": [
+        "ParseLimit",
+        "ParseBudget"
+      ]
+    },
+    {
+      "id": "posterior",
+      "path": "forestcount/posterior.py",
+      "responsibility": "Bind posterior mass to one root and its entire packed forest.",
+      "entries": [
+        "Posterior",
+        "posterior"
+      ]
+    },
+    {
+      "id": "prune",
+      "path": "forestcount/prune.py",
+      "responsibility": "Filter alternatives by their original posterior, then remove dead roots.",
+      "entries": [
+        "prune"
+      ]
+    },
+    {
+      "id": "root",
+      "path": "forestcount/root.py",
+      "responsibility": "Resolve the root of a forest and distinguish unreachable roots.",
+      "entries": [
+        "Unparseable",
+        "root_node"
+      ]
+    },
+    {
+      "id": "rules",
+      "path": "forestcount/rules.py",
+      "responsibility": "Rule identities persist across probability updates.",
+      "entries": [
+        "Rule"
+      ]
+    },
+    {
+      "id": "sample",
+      "path": "forestcount/sample.py",
+      "responsibility": "Conditional tree draws including all hidden derivation choices.",
+      "entries": [
+        "sample_tree"
+      ]
+    },
+    {
+      "id": "serialization",
+      "path": "forestcount/serialization.py",
+      "responsibility": "Stable JSON-compatible grammar interchange preserving production IDs.",
+      "entries": [
+        "pack",
+        "unpack"
+      ]
+    },
+    {
+      "id": "stats",
+      "path": "forestcount/stats.py",
+      "responsibility": "Publish the likelihood and expected counts of one E-step.",
+      "entries": [
+        "Statistics"
+      ]
+    },
+    {
+      "id": "tree",
+      "path": "forestcount/tree.py",
+      "responsibility": "A reconstructed tree preserves label, span, production and terminal.",
+      "entries": [
+        "Tree",
+        "make_tree"
+      ]
+    },
+    {
+      "id": "viterbi",
+      "path": "forestcount/viterbi.py",
+      "responsibility": "Maximum-mass tree with deterministic rule and split ties.",
+      "entries": [
+        "best_tree"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "mass",
+      "name": "分别复核全部树质量和树熵",
+      "entry": "examples.workflows.mass",
+      "module_ids": [
+        "chart",
+        "packed",
+        "inside",
+        "posterior",
+        "entropy"
+      ],
+      "steps": [
+        "运行 mass 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "分别复核全部树质量和树熵",
+      "failure": "无根时没有有效后验",
+      "verification": "python3 -m examples.workflows mass"
+    },
+    {
+      "id": "hard-bracket",
+      "name": "强制括号进入完整树且期望频次可手算",
+      "entry": "examples.workflows.hard_bracket",
+      "module_ids": [
+        "masks",
+        "chart",
+        "inside",
+        "outside",
+        "counts"
+      ],
+      "steps": [
+        "运行 hard-bracket 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "强制括号进入完整树且期望频次可手算",
+      "failure": "不含指定跨度的根分解被排除",
+      "verification": "python3 -m examples.workflows hard-bracket"
+    },
+    {
+      "id": "label-refusal",
+      "name": "可构建内部 chart 仍识别根标签失败",
+      "entry": "examples.workflows.label_refusal",
+      "module_ids": [
+        "masks",
+        "chart",
+        "root",
+        "posterior"
+      ],
+      "steps": [
+        "运行 label-refusal 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "可构建内部 chart 仍识别根标签失败",
+      "failure": "无有效根时返回 Unparseable",
+      "verification": "python3 -m examples.workflows label-refusal"
+    },
+    {
+      "id": "rankings",
+      "name": "同一 chart 给出一致的最佳与次佳树",
+      "entry": "examples.workflows.rankings",
+      "module_ids": [
+        "packed",
+        "viterbi",
+        "kbest",
+        "pairs",
+        "tree"
+      ],
+      "steps": [
+        "运行 rankings 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "同一 chart 给出一致的最佳与次佳树",
+      "failure": "候选不足时返回完整已找到列表",
+      "verification": "python3 -m examples.workflows rankings"
+    },
+    {
+      "id": "sampled",
+      "name": "固定种子重现树选择且满足根条件",
+      "entry": "examples.workflows.sampled",
+      "module_ids": [
+        "chart",
+        "posterior",
+        "inside",
+        "sample",
+        "tree"
+      ],
+      "steps": [
+        "运行 sampled 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "固定种子重现树选择且满足根条件",
+      "failure": "屏蔽分支不参与采样",
+      "verification": "python3 -m examples.workflows sampled"
+    },
+    {
+      "id": "pruning",
+      "name": "从原后验筛边后重算保留树质量",
+      "entry": "examples.workflows.pruning",
+      "module_ids": [
+        "posterior",
+        "marginals",
+        "prune",
+        "root"
+      ],
+      "steps": [
+        "运行 pruning 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "从原后验筛边后重算保留树质量",
+      "failure": "剪掉必要孩子的父边不保留",
+      "verification": "python3 -m examples.workflows pruning"
+    },
+    {
+      "id": "reestimate",
+      "name": "依据条件期望频数更新语法与似然",
+      "entry": "examples.workflows.reestimate",
+      "module_ids": [
+        "em",
+        "expectation",
+        "m_step",
+        "counts",
+        "corpus"
+      ],
+      "steps": [
+        "运行 reestimate 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "依据条件期望频数更新语法与似然",
+      "failure": "不可达句按拒绝证据处理",
+      "verification": "python3 -m examples.workflows reestimate"
+    },
+    {
+      "id": "unreachable",
+      "name": "带权合并可达句",
+      "entry": "examples.workflows.unreachable",
+      "module_ids": [
+        "corpus",
+        "expectation",
+        "stats",
+        "counts"
+      ],
+      "steps": [
+        "运行 unreachable 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "带权合并可达句，同时记录缺词句 ID",
+      "failure": "缺词不能当作对其它规则的零权更新",
+      "verification": "python3 -m examples.workflows unreachable"
+    },
+    {
+      "id": "exchanged",
+      "name": "语法交换保留规则身份和语句评分",
+      "entry": "examples.workflows.exchanged",
+      "module_ids": [
+        "serialization",
+        "grammar",
+        "compare",
+        "coverage"
+      ],
+      "steps": [
+        "运行 exchanged 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "语法交换保留规则身份和语句评分",
+      "failure": "无生产力的标签由诊断区分",
+      "verification": "python3 -m examples.workflows exchanged"
+    },
+    {
+      "id": "search-limit",
+      "name": "查找受限时及时抛出预算错误",
+      "entry": "examples.workflows.search_limit",
+      "module_ids": [
+        "chart",
+        "parse_budget",
+        "packed",
+        "indexed"
+      ],
+      "steps": [
+        "运行 search-limit 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "查找受限时及时抛出预算错误",
+      "failure": "未完成森林不返回给推断器",
+      "verification": "python3 -m examples.workflows search-limit"
+    },
+    {
+      "id": "bracket-evaluation",
+      "name": "树跨度匹配体现结构偏差",
+      "entry": "examples.workflows.bracket_evaluation",
+      "module_ids": [
+        "chart",
+        "kbest",
+        "tree",
+        "brackets"
+      ],
+      "steps": [
+        "运行 bracket-evaluation 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "树跨度匹配体现结构偏差",
+      "failure": "不同结构的树得分下降",
+      "verification": "python3 -m examples.workflows bracket-evaluation"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "二元图表构建",
+      "硬括号切分裁决",
+      "对数 inside",
+      "对数 outside",
+      "规则期望次数",
+      "按边堆合并排名",
+      "后验剪枝",
+      "条件树采样",
+      "语法概率重估"
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "project_shape": "library",
+  "language": "Python",
+  "runtime": "Python 3.11.2",
+  "source_extensions": [
+    ".py"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q forestcount examples",
+  "workflow_checks": [
+    {
+      "workflow_id": "mass",
+      "command": "python3 -m examples.workflows mass"
+    },
+    {
+      "workflow_id": "hard-bracket",
+      "command": "python3 -m examples.workflows hard-bracket"
+    },
+    {
+      "workflow_id": "label-refusal",
+      "command": "python3 -m examples.workflows label-refusal"
+    },
+    {
+      "workflow_id": "rankings",
+      "command": "python3 -m examples.workflows rankings"
+    },
+    {
+      "workflow_id": "sampled",
+      "command": "python3 -m examples.workflows sampled"
+    },
+    {
+      "workflow_id": "pruning",
+      "command": "python3 -m examples.workflows pruning"
+    },
+    {
+      "workflow_id": "reestimate",
+      "command": "python3 -m examples.workflows reestimate"
+    },
+    {
+      "workflow_id": "unreachable",
+      "command": "python3 -m examples.workflows unreachable"
+    },
+    {
+      "workflow_id": "exchanged",
+      "command": "python3 -m examples.workflows exchanged"
+    },
+    {
+      "workflow_id": "search-limit",
+      "command": "python3 -m examples.workflows search-limit"
+    },
+    {
+      "workflow_id": "bracket-evaluation",
+      "command": "python3 -m examples.workflows bracket-evaluation"
+    }
+  ]
+}
