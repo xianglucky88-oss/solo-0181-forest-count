@@ -108,6 +108,21 @@
       ]
     },
     {
+      "id": "federated",
+      "path": "forestcount/federated.py",
+      "responsibility": "Train structural EM over rule shards that keep their own rules and weights.",
+      "entries": [
+        "RuleShard",
+        "Federation",
+        "FederatedTraining",
+        "federated_structural_expectation",
+        "federated_reestimate",
+        "train_federated",
+        "split_grammar",
+        "make_shards"
+      ]
+    },
+    {
       "id": "grammar",
       "path": "forestcount/grammar.py",
       "responsibility": "A normalized binary/lexical grammar with immutably attached indexes.",
@@ -585,6 +600,26 @@
       "success": "混合结构标注与普通样本训练，并保留平滑目标的观测轨迹",
       "failure": "将条件归一代替标注事件的完整似然",
       "verification": "python3 -m examples.workflows structural-training"
+    },
+    {
+      "id": "federated-training",
+      "name": "规则分片训练与集中契约逐轮对齐",
+      "entry": "examples.workflows.federated_training",
+      "module_ids": [
+        "federated",
+        "supervised",
+        "intersection",
+        "conditioned",
+        "m_step",
+        "corpus"
+      ],
+      "steps": [
+        "运行 federated-training 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "分片规则共同完成结构监督训练，各轮读数、归属与停止轮数同集中结果一致",
+      "failure": "单端不能解析的句子被丢弃，或同父规则跨端时归一化被拆分",
+      "verification": "python3 -m examples.workflows federated-training"
     }
   ],
   "complexity": {
@@ -601,7 +636,8 @@
       "确定性树自动机",
       "森林乘积图",
       "多根条件后验",
-      "结构标注 EM"
+      "结构标注 EM",
+      "分片结构监督训练"
     ]
   }
 }

@@ -25,3 +25,7 @@ from .automaton import Transition, TreeAutomaton, occurrence_automaton
 from .conditioned import conditional, filtered_ranked, filtered_sample, projected_constituents
 from .intersection import intersect
 from .supervised import StructuralObservation, structural_expectation, train_structural
+
+from .federated import (Federation, RuleShard, federated_parse, federated_reestimate,
+                        federated_structural_expectation, make_shards, split_grammar,
+                        train_federated, train_structural_federated)

@@ -67,6 +67,10 @@
     {
       "workflow_id": "structural-training",
       "command": "python3 -m examples.workflows structural-training"
+    },
+    {
+      "workflow_id": "federated-training",
+      "command": "python3 -m examples.workflows federated-training"
     }
   ]
 }

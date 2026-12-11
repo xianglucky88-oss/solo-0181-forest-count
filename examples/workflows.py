@@ -168,10 +168,105 @@ def structural_training():
     assert report.grammar.by_key['A'].probability > report.grammar.by_key['B'].probability
     return tuple(step.objective for step in report.steps)
 
+
+def _central_rounds(rules, items, iterations, pseudocount, tolerance=1e-9):
+    from forestcount.m_step import reestimate
+    from forestcount.supervised import structural_expectation
+
+    rounds, movement = [], 0.0
+    for step in range(iterations + 1):
+        statistics, probabilities = structural_expectation(rules, items)
+        rounds.append((statistics, dict(probabilities)))
+        if step == iterations or (step and movement <= tolerance):
+            break
+        updated = reestimate(rules, statistics, pseudocount)
+        movement = max(abs(a.probability - b.probability) for a, b in zip(rules.rules, updated.rules))
+        rules = updated
+    return rounds, rules
+
+
+def _federated_round(rules, items, iterations, pseudocount, tolerance, names, reply=None):
+    from forestcount.federated import Federation, make_shards, train_federated
+
+    federation = Federation(rules.start, make_shards(rules, names), reply_order=reply)
+    return federation, train_federated(federation, items, iterations=iterations,
+                                       pseudocount=pseudocount, tolerance=tolerance)
+
+
+def _compare_training(grammar, items, iterations, pseudocount, tolerance, names, reply=None):
+    central, centralized = _central_rounds(grammar, items, iterations, pseudocount, tolerance)
+    federation, report = _federated_round(grammar, items, iterations, pseudocount, tolerance, names, reply)
+    assert len(report.steps) == len(central), (len(report.steps), len(central))
+    owners = {rule.key: federation.owner(rule.key) for rule in grammar.rules}
+    assert set(owners.values()) <= set(names)
+    readings = []
+    for index, ((statistics, probabilities), row) in enumerate(zip(central, report.steps)):
+        assert abs(statistics.weighted_log_mass - row.likelihood) <= 1e-9 * max(1, abs(statistics.weighted_log_mass))
+        for key, value in probabilities.items():
+            assert abs(dict(row.accepted_probability)[key] - value) <= 1e-9 * max(1, abs(value))
+        expected, weights = dict(statistics.expected), {}
+        for rule in grammar.rules:
+            shard = federation.shard(owners[rule.key])
+            assert abs(shard.round(index).expected_for(rule.key) - expected[rule.key]) <= \
+                1e-9 * max(1, abs(expected[rule.key]))
+            weights[rule.key] = shard.round(index).probability_for(rule.key)
+        readings.append((round(row.likelihood, 12), owners, weights, row.rejected, index))
+    final = {rule.key: report.final_probability(rule.key) for rule in grammar.rules}
+    for rule in grammar.rules:
+        assert abs(final[rule.key] - centralized.by_key[rule.key].probability) <= \
+            1e-9 * max(1, abs(centralized.by_key[rule.key].probability))
+    return report, readings, federation
+
+
+def federated_training():
+    """Compare sharded structural training against the centralized loop."""
+    from forestcount import (Constraints, Sentence, StructuralObservation, occurrence_automaton,
+                             structural_expectation, train_structural)
+
+    rules = grammar()
+    accepted = occurrence_automaton(rules, ('right',), 1, (1,))
+    items = (StructuralObservation(Sentence('bracketed', ('t', 't', 't'), 2,
+                                            Constraints(required=((0, 2),)))),
+             StructuralObservation(Sentence('rooted', ('t', 't', 't')), accepted),
+             StructuralObservation(Sentence('plain', ('t', 't', 't'), .5)))
+    names = ('west', 'east', 'north')
+    report, readings, federation = _compare_training(rules, items, 4, 0.0, 0.0, names)
+    assert all(not federation.parses_alone(name, ('t', 't', 't')) for name in names)
+    assert dict(report.steps[0].accepted_probability)['rooted'] == 0.25
+    assert report.steps[0].rejected == ()
+
+    north = lambda shards: tuple(sorted(shards, key=lambda shard: shard.name[::-1]))
+    for reply in (lambda shards: tuple(reversed(shards)), north):
+        _, other, _ = _compare_training(rules, items, 4, 0.0, 0.0, names, reply)
+        assert other == readings
+
+    _, sharded_readings, _ = _compare_training(rules, items, 4, 0.0, 0.0,
+                                               ('west', 'east', 'south', 'north'))
+    assert [(row[0], row[3], row[4]) for row in sharded_readings] == \
+           [(row[0], row[3], row[4]) for row in readings]
+
+    converged, stop_readings, _ = _compare_training(rules, items, 64, .2, 1e-9,
+                                                    ('alpha', 'beta'))
+    reference = train_structural(rules, items, iterations=64, pseudocount=.2)
+    assert len(converged.steps) == len(reference.steps) == len(stop_readings)
+
+    impossible = items + (StructuralObservation(Sentence('missing', ('q',))),)
+    for train in (lambda: train_structural(rules, impossible, iterations=2),
+                  lambda: _federated_round(rules, impossible, 2, 0.0, 1e-9, ('one', 'two'))[1]):
+        try:
+            train()
+        except Unparseable as error:
+            assert 'missing' in str(error)
+        else:
+            raise AssertionError('impossible structural observation was accepted')
+    return readings, len(reference.steps)
+
+
 WORKFLOWS = (mass, hard_bracket, label_refusal, rankings, sampled, pruning, reestimate, unreachable,
              exchanged, search_limit, bracket_evaluation)
 
-WORKFLOWS += (rule_count_distribution, filtered_decoding, filtered_projection, structural_training,)
+WORKFLOWS += (rule_count_distribution, filtered_decoding, filtered_projection, structural_training,
+              federated_training,)
 
 def main():
     from argparse import ArgumentParser

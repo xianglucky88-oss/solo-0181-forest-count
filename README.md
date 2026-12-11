@@ -13,6 +13,8 @@ python3 -m examples.workflows all
 
 `Grammar` 接收有身份的单终结符或二元规则，`parse(grammar, tokens, constraints)` 返回共享森林。随后可以调用 `posterior`、`best_tree`、`ranked_trees`、`prune` 或 `train` 完成推断和重估。 `intersect` 将树自动机与原森林求积，`conditional`、`filtered_ranked` 和 `filtered_sample` 在允许的根状态上推断，`train_structural` 接收混合结构标注的语料。
 
+规则可分散在多个 `RuleShard` 中，由 `Federation(start, shards)` 统一查询。`train_federated(federation, items, ...)` 与 `train_structural` 采用同一轮数与停止条件：每轮按句子身份发布结构接收概率、整批似然，各规则所属端保留该轮期望用量与更新后权重，`FederatedTraining` 提供 `owner_for`、`expected_for`、`probability_for` 按身份读取。同一父符号的规则即使分属不同端，也共享一次性归一化与伪计数。集中端只接收推断与重估摘要，不枚举各端规则明细。
+
 运行单个场景时将 `all` 替换为下面的名称。
 
 | 场景 | 可核对结果 |
@@ -32,5 +34,6 @@ python3 -m examples.workflows all
 | `filtered-decoding` | 只在支持的根状态上排序和采样，恢复原语法标签 |
 | `filtered-projection` | 投影条件成分后验和原规则计数，合并自动机状态 |
 | `structural-training` | 混合结构标注与普通样本训练，并保留平滑目标的观测轨迹 |
+| `federated-training` | 规则分片后按同一集中契约训练，各轮读数与集中结果逐句对齐 |
 
 见 [计算规格](PROJECT_SPEC.md) 中的输入约定、数值与资源边界。

@@ -30,6 +30,7 @@
 | `forestcount/em.py` | Trace complete EM steps without accepting impossible observations. | Training, train |
 | `forestcount/entropy.py` | Measure ambiguity of entire trees rather than local chart cells. | tree_entropy |
 | `forestcount/expectation.py` | Compute expected rule counts respecting the observation masks. | expectation |
+| `forestcount/federated.py` | Federated structural EM over rule shards with local rule detail and shared parent normalization. | RuleShard, Federation, FederatedTraining, federated_structural_expectation, federated_reestimate, train_federated, split_grammar, make_shards |
 | `forestcount/grammar.py` | A normalized binary/lexical grammar with immutably attached indexes. | Grammar |
 | `forestcount/indexed.py` | Index positive-mass rules by terminal or viable child pair. | RuleIndex, index_rules |
 | `forestcount/inside.py` | Sum derivations once per packed node. | inside |
