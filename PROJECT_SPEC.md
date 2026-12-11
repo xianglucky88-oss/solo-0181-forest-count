@@ -53,3 +53,21 @@
 | `forestcount/supervised.py` | Train from sentence-level structural events alongside plain token observations. | StructuralObservation, SupervisedIteration, SupervisedTraining, structural_expectation, train_structural |
 | `forestcount/tree.py` | A reconstructed tree preserves label, span, production and terminal. | Tree, make_tree |
 | `forestcount/viterbi.py` | Maximum-mass tree with deterministic rule and split ties. | best_tree |
+| `forestcount/ugrammar.py` | Fixed-syntax unary nonterminal rules sharing the parent normalization. | UnaryIndex, unary_index, is_lexical, is_unary_nonterminal |
+| `forestcount/annotations.py` | Existential, disjunctive span annotations published as opaque factor slots. | SpanAnnotation, AnnotationShard, FactorTable, publish |
+| `forestcount/linearsolve.py` | Certified dense solves, condition estimates and high-precision fallback. | Clock, Deadline, SolveResult, solve_system |
+| `forestcount/unaryscc.py` | Strongly connected components and closed (no positive-weight exit) sets. | unary_components |
+| `forestcount/uinside.py` | Mask-layered unary closure inside mass in boolean and probability modes. | UnaryForest, build_base_forest, feasibility, solve_probability |
+| `forestcount/uoutside.py` | Adjoint conditional expected rule usage over the closure, all occurrences. | unary_expectation |
+| `forestcount/ureview.py` | Sentence review with a three-state deadline verdict and zero readings. | ReviewResult, review_sentence, DECIDED_ZERO, CERTIFIED_NONZERO, UNCONFIRMED |
+| `forestcount/federation.py` | Endpoint sharding, span-identity aggregation and centralized equivalence. | Endpoint, FederatedReport, federated_review, centralized_review |
+
+## 一元非终结符与跨端标注复核
+
+`Rule` 的单子节点规则在子节点为已声明非终结符时即一元非终结符产生式，否则为终结符产生式；一元规则与同父的其余规则共用同一次归一化。每个跨度在词法/二元基础节点之上形成一元链，按需求掩码分层求解闭包 `x = A x + b`。
+
+标注是存在式、析取式谓词：一条标注要求该半开跨度上至少有一个节点的标签落在允许集合内；同一跨度的多条标注（含来自不同工作端者）为合取，但可由不同节点分别满足，单个节点也可同时满足多条。标注以不透明标签位置槽离开所属端，汇总端只持有句子与跨度身份。
+
+布尔半环可行性给出**已判定的零合法质量**（含无正权退出的闭合 SCC），此时无条件期望读数为零；概率模式在 float64 线性坐标下用部分主元消元、残差认证、迭代精化，并在条件数或自环指示近奇异时切换高精度十进制重建，使正常非零读数相对误差不超过 1e-8、次正规读数允许一个最小浮点间距。复核带提交到返回的处理时限，区分 `decided-zero`、`certified-nonzero` 与 `unconfirmed` 三态。
+
+联邦协议的因子合并满足结合律与交换律，因此改变标注分片、句子归属端点或回包顺序，总概率、每条原规则的条件期望及原始归属都与同一语法下的集中联合结果一致。

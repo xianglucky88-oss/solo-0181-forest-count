@@ -23,6 +23,8 @@ class Grammar:
             raise ValueError('duplicate rule key or undefined start')
         if any(child not in parents for r in rules if len(r.children) == 2 for child in r.children):
             raise ValueError('undefined nonterminal')
+        # One-child rules need no extra check: a child in `parents` is a unary
+        # nonterminal production, any other child is a lexical terminal token.
         if any(not isclose(fsum(weights), 1, rel_tol=1e-12, abs_tol=0) for weights in parents.values()):
             raise ValueError('all rules from a parent must sum to one')
         object.__setattr__(self, 'rules', rules)

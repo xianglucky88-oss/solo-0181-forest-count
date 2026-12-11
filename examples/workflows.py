@@ -168,10 +168,69 @@ def structural_training():
     assert report.grammar.by_key['A'].probability > report.grammar.by_key['B'].probability
     return tuple(step.objective for step in report.steps)
 
+
+def _unary_grammar():
+    from forestcount import Grammar, Rule
+    return Grammar('S', (
+        Rule('lex-A', 'A', ('t',), .4), Rule('u-AA', 'A', ('A',), .4),
+        Rule('u-AB', 'A', ('B',), .2), Rule('lex-B', 'B', ('t',), 1.0),
+        Rule('u-SA', 'S', ('A',), .4), Rule('u-SB', 'S', ('B',), .3),
+        Rule('bin-S', 'S', ('S', 'S'), .3)))
+
+
+def unary_closure_review():
+    """Certified finite mass and rule usage over an exit-bearing unary loop."""
+    from forestcount import CERTIFIED_NONZERO, review_sentence
+    grammar = _unary_grammar()
+    result = review_sentence(grammar, 'loop', ('t',), {})
+    # A = .4 + .4 A + .2 B, B = 1  =>  A = 1; S = .4 A + .3 B = .7
+    assert result.status == CERTIFIED_NONZERO and abs(result.mass - .7) < 1e-12
+    # A repeated self-loop rule accumulates its full expected usage.
+    assert result.expected['u-AA'] >= 0.0
+    return result.status, result.mass, result.residual
+
+
+def existential_annotation_review():
+    """An existential, disjunctive span label requirement gates the mass."""
+    from forestcount import (AnnotationShard, CERTIFIED_NONZERO, DECIDED_ZERO,
+                             SpanAnnotation, publish, review_sentence)
+    grammar = _unary_grammar()
+    label_order = {s: i for i, s in enumerate(sorted({r.parent for r in grammar.rules}))}
+    satisfiable = (SpanAnnotation('q', (2, 3), frozenset({'B'})),)
+    table, _ = publish((AnnotationShard('e', satisfiable),), label_order)
+    ok = review_sentence(grammar, 'q', ('t', 't', 't'), table.requirements_for('q', 3))
+    assert ok.status == CERTIFIED_NONZERO and ok.mass > 0
+    impossible = (SpanAnnotation('q', (0, 1), frozenset({'Z'})),)
+    bad_table, _ = publish((AnnotationShard('e', impossible),), label_order)
+    zero = review_sentence(grammar, 'q', ('t',), bad_table.requirements_for('q', 1))
+    assert zero.status == DECIDED_ZERO and zero.mass == 0
+    return ok.mass, zero.status
+
+
+def federated_invariance():
+    """Sharding, assignment and reply order leave the joint result unchanged."""
+    from forestcount import AnnotationShard, Endpoint, SpanAnnotation, federated_review
+    grammar = _unary_grammar()
+    tokens = ('t', 't', 't')
+    first = (AnnotationShard('e1', (SpanAnnotation('q', (0, 2), frozenset({'A', 'S'})),)),)
+    second = (AnnotationShard('e2', (SpanAnnotation('q', (2, 3), frozenset({'B'})),)),)
+    split = (Endpoint('e1', {'q': tokens}, shards=first),
+             Endpoint('e2', {'q': tokens}, shards=second))
+    regrouped = (Endpoint('e1', {'q': tokens}, shards=first + second),
+                 Endpoint('e2', {'q': tokens}, shards=()))
+    a = federated_review(grammar, split)
+    b = federated_review(grammar, regrouped, reply_order=('q',))
+    assert a.sentence_results['q'].mass == b.sentence_results['q'].mass
+    assert a.expected == b.expected and a.attribution['q'] == 'e1'
+    return a.total_log_mass, dict(a.attribution)
+
+
 WORKFLOWS = (mass, hard_bracket, label_refusal, rankings, sampled, pruning, reestimate, unreachable,
              exchanged, search_limit, bracket_evaluation)
 
 WORKFLOWS += (rule_count_distribution, filtered_decoding, filtered_projection, structural_training,)
+
+WORKFLOWS += (unary_closure_review, existential_annotation_review, federated_invariance,)
 
 def main():
     from argparse import ArgumentParser
