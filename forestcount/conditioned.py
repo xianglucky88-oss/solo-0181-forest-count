@@ -1,17 +1,15 @@
 """Compute acceptance mass, conditional marginals and labelled derivations."""
 from collections import defaultdict
 from dataclasses import dataclass
-from heapq import merge
-from itertools import islice
 from math import exp, fsum
 from random import Random
 from types import MappingProxyType
 from .inside import inside
-from .kbest import _check_rank_budget, _rank_nodes
+from .kbest import LOG_SCORE, TREE, _check_rank_budget, canonical_ranks
 from .logmass import ZERO, add
 from .marginals import constituents
 from .outside import contexts
-from .root import Unparseable
+from .root import Unparseable, root_node
 from .sample import _draw_subtree
 from .tree import Tree
 
@@ -25,6 +23,8 @@ class FilteredPosterior:
     log_mass: float
     unrestricted_log_mass: float
     state_probabilities: tuple[float, ...]
+    source: object = None
+    automaton: object = None
 
     @property
     def acceptance_probability(self):
@@ -52,7 +52,8 @@ def conditional(product_forest, *, accepted=None):
         probabilities[node[2][1]] = exp(min(0.0, interior[node] - unrestricted))
     return FilteredPosterior(forest, roots, MappingProxyType(interior),
                              MappingProxyType(contexts(forest, roots, interior)), total,
-                             unrestricted, tuple(probabilities))
+                             unrestricted, tuple(probabilities), original,
+                             product_forest.automaton)
 
 
 def projected_constituents(posterior):
@@ -69,9 +70,21 @@ def _strip_annotation(tree):
 
 def filtered_ranked(posterior, k):
     _check_rank_budget(posterior.forest, k)
-    ranks = _rank_nodes(posterior.forest, k)
-    stream = merge(*(ranks[root] for root in posterior.roots), key=lambda row: -row[0])
-    return tuple((weight, _strip_annotation(tree)) for weight, tree in islice(stream, k))
+    accepted = {node[2][1] for node in posterior.roots}
+    source = posterior.source
+    label = posterior.roots[0][2][0]
+    root = root_node(source, label)
+    chosen = []
+    # Walk the original forest's single canonical ranking and keep exactly the
+    # derivations whose automaton state is accepted, so the result is an
+    # order-preserving subsequence of the unfiltered ranking and nested across k.
+    for row in canonical_ranks(source)[root]:
+        state = posterior.automaton.classify(row[TREE])
+        if state is not None and state in accepted:
+            chosen.append((row[LOG_SCORE], _strip_annotation(row[TREE])))
+            if len(chosen) == k:
+                break
+    return tuple(chosen)
 
 
 def filtered_sample(posterior, seed):

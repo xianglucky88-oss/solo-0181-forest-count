@@ -1,15 +1,30 @@
-"""Enumerate a sorted Cartesian score surface with a bounded frontier."""
-from heapq import heappop, heappush
+"""Shared ranking coordinates for whole-tree derivation order.
 
-def pair_prefix(left, right, limit):
-    heap = [(-(left[0][0] + right[0][0]), 0, 0)]
-    visited = {(0, 0)}
-    for _ in range(limit):
-        if not heap:
-            break
-        _, i, j = heappop(heap)
-        yield i, j
-        for a, b in ((i + 1, j), (i, j + 1)):
-            if a < len(left) and b < len(right) and (a, b) not in visited:
-                visited.add((a, b))
-                heappush(heap, (-(left[a][0] + right[b][0]), a, b))
+A ranking row is a ``(log_score, mass_tuple, tree_key, tree)`` tuple:
+
+* ``log_score`` -- the grammar log weight of the whole tree, the value
+  published under the existing query contract;
+* ``mass_tuple`` -- the descending-sorted tuple of every rule's negative log
+  probability in the tree.  Its lexicographic order is the exact
+  product-probability order of the original grammar, and because it is a
+  multiset it is bit-for-bit identical for the same derivation regardless of
+  how the chart groups subtrees, so every entry point orders it alike;
+* ``tree_key`` -- a canonical whole-tree key built root-down and
+  left-before-right from rule identities and split positions.
+
+This module also holds the sorted-merge helpers used to combine the per-rule
+mass tuples of two child derivations.
+"""
+from heapq import merge as _heapmerge
+
+LOG_SCORE, MASS_TUPLE, TREE_KEY, TREE = range(4)
+
+
+def merge_mass(left_mass, right_mass):
+    """Merge two descending mass tuples into one descending tuple."""
+    return tuple(_heapmerge(left_mass, right_mass, reverse=True))
+
+
+def add_rule_mass(mass_tuple, neg_log_probability):
+    """Insert one rule's negative log probability into the descending tuple."""
+    return tuple(_heapmerge((neg_log_probability,), mass_tuple, reverse=True))

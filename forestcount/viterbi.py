@@ -1,16 +1,17 @@
-"""Maximum-mass tree with deterministic rule and split ties."""
+"""Maximum-mass tree with deterministic rule and split ties.
+
+The best tree is the first row of the forest's single canonical ranking, so it
+is always identical to ``ranked_trees(forest, 1)[0]`` and to the first row of
+any larger request.  Ties resolve through the canonical per-rule probability
+tuple and the root-down, left-before-right whole-tree key rather than chart
+publication order.
+"""
+from .kbest import canonical_ranks
+from .pairs import LOG_SCORE, TREE
 from .root import root_node
-from .tree import make_tree
+
 
 def best_tree(forest, start=None):
     root = root_node(forest, start)
-    best = {}
-    for (i, j), cell in forest.chart.items():
-        for symbol, edges in cell.items():
-            node = (i, j, symbol)
-            def ordering(edge):
-                score = edge.weight + sum(best[c][0] for c in edge.children)
-                return -score, edge.key, edge.children
-            edge = min(edges, key=ordering)
-            best[node] = -ordering(edge)[0], make_tree(forest, node, edge, tuple(best[c][1] for c in edge.children))
-    return best[root]
+    row = canonical_ranks(forest)[root][0]
+    return row[LOG_SCORE], row[TREE]
