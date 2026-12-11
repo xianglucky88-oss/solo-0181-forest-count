@@ -173,6 +173,9 @@ WORKFLOWS = (mass, hard_bracket, label_refusal, rankings, sampled, pruning, rees
 
 WORKFLOWS += (rule_count_distribution, filtered_decoding, filtered_projection, structural_training,)
 
+from .segworkflows import SEG_WORKFLOWS
+WORKFLOWS += SEG_WORKFLOWS
+
 def main():
     from argparse import ArgumentParser
     choices = {workflow.__name__.replace('_', '-'): workflow for workflow in WORKFLOWS}

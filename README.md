@@ -34,3 +34,29 @@ python3 -m examples.workflows all
 | `structural-training` | 混合结构标注与普通样本训练，并保留平滑目标的观测轨迹 |
 
 见 [计算规格](PROJECT_SPEC.md) 中的输入约定、数值与资源边界。
+
+## 分词候选联合复核 (segsvc)
+
+在固定语法之上联合判断分布在各工作端的带权候选词边: 原边后验回投所属
+端, 复核人看到完整切分的首选及其是否定案, 调用方看到实际提交的切分及
+评分与全局可达支持度上界; 更正置信度后再复核并指出旧首选证实保留、被
+替换或仍待判定。全部推断使用精确有理数, 换工作端或回包次序后定案一致。
+
+```sh
+python3 -m compileall -q forestcount examples segsvc tests
+python3 -m examples.segworkflows all
+python3 -m unittest discover -s tests
+```
+
+| 场景 | 可核对结果 |
+| --- | --- |
+| `joint-review` | 联合判断候选: 后验、支持度与首选均可闭式核对 |
+| `deterministic-entry` | 现有句法入口仍处理确定词序, 单路径词图退化一致 |
+| `identity-tiebreak` | 同边界同词元不同身份, 并列取身份序列字典序最小 |
+| `no-parse` | 无合法解析时报告无支持, 无有效后验或首选 |
+| `quota-and-bound` | 额度有限时交付后验、已评分候选支持度与可达上界 |
+| `huge-lattice` | 2^30 条完整切分远超额度仍交付可信后验、候选及上界 |
+| `correction-review` | 更正后再复核: 旧首选证实保留、被替换或仍待判定 |
+| `consistent-finalization` | 换工作端或回包次序后定案结果一致 |
+
+设计、数据流与规范逐条对照见 [SEGSVC.md](SEGSVC.md)。
