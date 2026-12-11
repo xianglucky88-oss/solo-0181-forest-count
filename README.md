@@ -32,5 +32,11 @@ python3 -m examples.workflows all
 | `filtered-decoding` | 只在支持的根状态上排序和采样，恢复原语法标签 |
 | `filtered-projection` | 投影条件成分后验和原规则计数，合并自动机状态 |
 | `structural-training` | 混合结构标注与普通样本训练，并保留平滑目标的观测轨迹 |
+| `review-smoke` | 端侧汇总、精确期望评分、额度审计与乱序一致性 |
+| `review-distribution-check` | 奖励分布与精确期望 F1 对全枚举参照树 |
+| `review-ties-bounds` | 并列裁决、上界覆盖与紧额度大组合空间 |
+| `review-random-count` | 标签过滤下随机参照计数暴露线性近似偏差 |
+| `review-deadline-order` | 时限部分返回、首评缺失报错与分片定案一致性 |
+| `review-edge-cases` | 全空满分、大小不均森林与 1e-9 评分精度 |
 
 见 [计算规格](PROJECT_SPEC.md) 中的输入约定、数值与资源边界。

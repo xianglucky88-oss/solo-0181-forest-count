@@ -53,3 +53,19 @@
 | `forestcount/supervised.py` | Train from sentence-level structural events alongside plain token observations. | StructuralObservation, SupervisedIteration, SupervisedTraining, structural_expectation, train_structural |
 | `forestcount/tree.py` | A reconstructed tree preserves label, span, production and terminal. | Tree, make_tree |
 | `forestcount/viterbi.py` | Maximum-mass tree with deterministic rule and split ties. | best_tree |
+
+## 分布式复核选树
+
+原句与完整森林留在所属端，端侧只发布不含森林的 `review.SentenceSummary`：合法树身份（根向下、先左后右的规则键与切分位置）、预测括号数、以及参照后验下 `(参照括号数, 命中数)` 的联合奖励分布。评审端 `review.Scorer` 对各句独立分布做卷积，精确计算整批微平均 F1 的期望；两侧括号总数同时为空时沿用原评分的满分约定。标签参数只计指定标签的非词法跨度。
+
+`review.ReviewCoordinator` 在汇总上做最优优先分支定界，维护持久复核记录。每次 `run` 可追加正式评分额度，提交的整批候选、得分与剩余额度进入 `SubmissionRecord` 审计轨迹；已报告下界不得降低、上界不得升高。上界由每句奖励分布的可容许不等式（期望命中/预测的精度界与期望召回比界）推出，必然覆盖真实最优。零额度或额度耗尽时仍返回一棵合法整批选择与可信上下界；额度不足以穷举时同样给出合法选择与界。只有分支定界剪枝证实全局最优、且并列按句子身份顺序与树身份路径裁决后才置 `optimal` 与 `tie_resolved`。`timeout`/`deadline` 到期返回已确认结果，若首组评分尚未确认则抛 `ReviewTimeout` 并保留可信界。树身份仅依赖持久规则键与词位，分片或回包乱序后定案归属与分数一致。
+
+| 模块 | 职责 | 定义 |
+| --- | --- | --- |
+| `forestcount/review/identity.py` | 根向下规则/切分身份路径与确定性并列次序。 | tree_path, compare_paths, canonical_trees |
+| `forestcount/review/derivations.py` | 有界完整推导枚举、推导计数与树后验。 | enumerate_trees, count_derivations, tree_posterior |
+| `forestcount/review/distributions.py` | 打包森林上的参照括号数/命中数联合分布 DP。 | reward_distribution |
+| `forestcount/review/brackets.py` | 标签过滤的非词法括号与括号边际。 | candidate_brackets, bracket_marginals |
+| `forestcount/review/summary.py` | 可离开端侧的无森林汇总及 JSON 往返。 | SentenceSummary, summarize, restore_summary |
+| `forestcount/review/scoring.py` | 分布卷积精确期望微平均 F1 与穷举 oracle。 | Scorer, expected_micro_f1, oracle_best |
+| `forestcount/review/coordinator.py` | 带额度、时限与单调界的分支定界复核。 | ReviewCoordinator, ReviewResult, SubmissionRecord |
